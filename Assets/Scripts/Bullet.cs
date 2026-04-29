@@ -8,6 +8,7 @@ public class Bullet : MonoBehaviour
 
     void Start()
     {
+        print(LayerMask.LayerToName(gameObject.layer));
         // Получаем компонент Rigidbody2D, прикрепленный к этому же игровому объекту
         _rb = GetComponent<Rigidbody2D>();
         // Автоматически уничтожает этот игровой объект через 10 секунд
@@ -17,6 +18,25 @@ public class Bullet : MonoBehaviour
         // Умножая направление на Speed, мы получаем вектор скорости нужной длины.
         _rb.linearVelocity = transform.right * Speed;
     }
+
+    // Вызывается, когда триггер (пуля) сталкивается с другим коллайдером
+    private void OnTriggerEnter2D(Collider2D collision)
+    {
+        // Проверяем: если пуля столкнулась с игроком или с пулей, завершаем выполнение метода OnTriggerEnter2D
+        if (collision.CompareTag("Player") == true || collision.CompareTag("Bullet") == true)
+        {
+            return;
+        }
+            
+        // Пытаемся получить компонент Enemy у объекта, с которым столкнулись
+        if (collision.TryGetComponent(out Enemy enemy))
+        {
+            enemy.TakeDamage(Damage); // Если у объекта есть Enemy — наносим ему урон
+        }
+         
+        Destroy(gameObject); // Уничтожаем пулю после любого столкновения
+    }
+
 }
 
 
